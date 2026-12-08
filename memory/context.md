@@ -7,3 +7,4 @@
 - `README.md` currently holds an older HTML version of the page, not documentation.
 - Respect `prefers-reduced-motion` (`reduceMotion` in main.js) in any new animation.
 - Project check: `node --check js/main.js` for syntax; for behaviour, serve the folder (`python3 -m http.server`) and open it in Chromium with Playwright, read console errors, take a screenshot.
+- Behaviour tests route the three.js CDN URL (three@0.160.0) to a local copy from npm (`npm pack three@0.160.0`) and abort other external requests (fonts, Font Awesome). The site has 11 secrets (main.js's header comment still says 10).

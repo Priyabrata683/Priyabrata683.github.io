@@ -17,3 +17,6 @@ description: Run a multi-step task with an Opus planner, Haiku workers and Haiku
 ## Lessons
 
 <!-- The crew appends here. One line each: "<when> → <do this instead>". -->
+- Two workers running git commands at once race on .git/index.lock → workers never stage or commit; the main session commits each verified task.
+- Several tasks edit the same file → run them in sequence and commit after each PASS, so each verifier's diff holds only its own task.
+- Browser checks are CPU-heavy → cap concurrent checks (2 here) and give every worker and verifier its own port.
