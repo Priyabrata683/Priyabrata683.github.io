@@ -59,6 +59,11 @@ const Sound = (() => {
     filter.connect(chug).connect(engineGain);
     [osc1, osc2, lfo].forEach((o) => o.start());
     document.addEventListener('visibilitychange', () => (document.hidden ? ctx.suspend() : ctx.resume()));
+    // Phones grant audio only when a tap ends (pointerup/touchend), not on pointerdown: a context created
+    // while START is held starts suspended, so resume it as soon as the finger lifts.
+    const wake = () => { if (ctx.state === 'suspended' && !document.hidden) ctx.resume(); };
+    window.addEventListener('pointerup', wake);
+    window.addEventListener('touchend', wake);
   }
   function setRpm(rpm, on = true) {
     if (!ctx) return;
