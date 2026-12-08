@@ -529,7 +529,7 @@ document.querySelectorAll('#drive-pad button').forEach((b) => {
 window.addEventListener('keydown', (e) => {
   if (typing(e)) return;
   if (!gate.done) {
-    if (e.code === 'Space' || e.code === 'Enter') holdStart(e);
+    if ((e.code === 'Space' || e.code === 'Enter') && e.target.id !== 'skip-intro') holdStart(e);
     return;
   }
   if (drive.on && keyMap[e.code]) { input.keys[keyMap[e.code]] = true; e.preventDefault(); return; }
