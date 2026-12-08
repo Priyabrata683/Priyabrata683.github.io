@@ -505,7 +505,7 @@ $('#contact-form').addEventListener('submit', (e) => {
 
 /* ---------------- Input: turbo + drive ---------------- */
 const input = { turbo: false, keys: { up: false, down: false, left: false, right: false } };
-const drive = { on: false };
+const drive = { on: false, grace: 0 };
 const keyMap = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 const typing = (e) => e.target.closest?.('input, textarea, select');
 
@@ -517,6 +517,7 @@ function setDrive(on) {
   $('#drive-pad').hidden = !on;
   Object.keys(input.keys).forEach((k) => (input.keys[k] = false));
   if (on) {
+    drive.grace = performance.now() + 1500; // let the scroll to the kart finish before auto-parking
     Sound.init();
     $('#kart').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
     toast('Drive mode', finePointer ? 'W A S D or arrow keys to drive · Esc to park' : 'Use the arrow pad to drive', '➜');
@@ -861,7 +862,7 @@ function initScene() {
     sparks.update(dt);
 
     if (!drag.active) { drag.vel *= 0.95; drag.spin += drag.vel; }
-    if (drive.on && Math.abs(p - kartIndex) > 0.6) setDrive(false);
+    if (drive.on && performance.now() > drive.grace && Math.abs(p - kartIndex) > 0.6) setDrive(false);
 
     stages.forEach((st, i) => {
       const dist = Math.abs(camY - st.userData.baseY) / SPACING;
