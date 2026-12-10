@@ -59,6 +59,11 @@ const Sound = (() => {
     filter.connect(chug).connect(engineGain);
     [osc1, osc2, lfo].forEach((o) => o.start());
     document.addEventListener('visibilitychange', () => (document.hidden ? ctx.suspend() : ctx.resume()));
+    // Phones grant audio only when a tap ends (pointerup/touchend), not on pointerdown: a context created
+    // while START is held starts suspended, so resume it as soon as the finger lifts.
+    const wake = () => { if (ctx.state === 'suspended' && !document.hidden) ctx.resume(); };
+    window.addEventListener('pointerup', wake);
+    window.addEventListener('touchend', wake);
   }
   function setRpm(rpm, on = true) {
     if (!ctx) return;
@@ -500,7 +505,7 @@ $('#contact-form').addEventListener('submit', (e) => {
 
 /* ---------------- Input: turbo + drive ---------------- */
 const input = { turbo: false, keys: { up: false, down: false, left: false, right: false } };
-const drive = { on: false };
+const drive = { on: false, grace: 0 };
 const keyMap = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 const typing = (e) => e.target.closest?.('input, textarea, select');
 
@@ -512,6 +517,7 @@ function setDrive(on) {
   $('#drive-pad').hidden = !on;
   Object.keys(input.keys).forEach((k) => (input.keys[k] = false));
   if (on) {
+    drive.grace = performance.now() + 1500; // let the scroll to the kart finish before auto-parking
     Sound.init();
     $('#kart').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
     toast('Drive mode', finePointer ? 'W A S D or arrow keys to drive · Esc to park' : 'Use the arrow pad to drive', '➜');
@@ -529,7 +535,7 @@ document.querySelectorAll('#drive-pad button').forEach((b) => {
 window.addEventListener('keydown', (e) => {
   if (typing(e)) return;
   if (!gate.done) {
-    if (e.code === 'Space' || e.code === 'Enter') holdStart(e);
+    if ((e.code === 'Space' || e.code === 'Enter') && e.target.id !== 'skip-intro') holdStart(e);
     return;
   }
   if (drive.on && keyMap[e.code]) { input.keys[keyMap[e.code]] = true; e.preventDefault(); return; }
@@ -856,7 +862,7 @@ function initScene() {
     sparks.update(dt);
 
     if (!drag.active) { drag.vel *= 0.95; drag.spin += drag.vel; }
-    if (drive.on && Math.abs(p - kartIndex) > 0.6) setDrive(false);
+    if (drive.on && performance.now() > drive.grace && Math.abs(p - kartIndex) > 0.6) setDrive(false);
 
     stages.forEach((st, i) => {
       const dist = Math.abs(camY - st.userData.baseY) / SPACING;

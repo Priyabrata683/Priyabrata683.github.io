@@ -530,3 +530,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-
   .ecu-readout { gap: 10px; font-size: .6rem; }
 }
 @media (hover: none) { .ig-hint .kbd { display: none; } }
+
+/* Short screens (phones in landscape): let the ignition gate scroll instead of clipping its controls */
+@media (max-height: 560px) {
+  #loader { overflow-y: auto; place-items: start center; }
+  .ecu { height: auto; min-height: calc(100% - 24px); margin: 12px 0; }
+}
