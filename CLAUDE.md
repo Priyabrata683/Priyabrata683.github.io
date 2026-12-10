@@ -19,6 +19,14 @@ You pay the expensive model only to think; the cheap ones do the work.
 - **Searching and reading: Haiku** (`.claude/agents/explore.md` overrides the built-in Explore agent).
 - **Crew:** planner on Opus (extra-high effort); workers and verifiers on Haiku.
 
+## 3D prototyping with Sculta (tool only)
+
+`.mcp.json` adds the **Sculta** MCP server (`sculta-3d@0.4.6`, pinned; GPL-3.0): `eval`, `inspect`, `tx`, `export`. Claude Code asks you to approve it the first time.
+
+- Use it to prototype or check a shape: build it, then render a preview or measure it, before hand-writing the matching three.js code in `js/main.js`.
+- **The site stays "every model built in code".** Never add `.glb`, `.stl` or other model files to the site, and never load Sculta's code in the page. Write Sculta output only to `.sculta/`, which git ignores.
+- It's a new project: keep the version pinned and read the changelog before upgrading. 0.4.6 has no `--root` limit on where its MCP server writes files.
+
 ## Shared brain
 
 `memory/` is the one memory every agent reads before it starts:
